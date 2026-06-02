@@ -2,7 +2,7 @@
 
 > **대상**: API 사용자 (개발자, 챗봇/RAG 통합)
 > **메인 모델**: `gemma-4-31B-it` (Google Gemma 4, 멀티모달)
-> **Base URL**: `http://3.38.195.121:5015/v1` (외부)
+> **Base URL**: `http://<VLLM_HOST>:5015/v1` (외부)
 > **API 호환**: OpenAI Chat Completions 100% — 기존 OpenAI SDK · LangChain `ChatOpenAI` · `curl` 그대로
 > **인증**: 불필요 (`Authorization` 헤더 생략 가능)
 
@@ -31,7 +31,7 @@
 
 | 항목 | **Gemma (메인)** | Qwen3.6 (옵션) |
 |------|------------------|----------------|
-| Base URL | `http://3.38.195.121:5015/v1` | `http://3.38.195.121:5016/v1` |
+| Base URL | `http://<VLLM_HOST>:5015/v1` | `http://<VLLM_HOST>:5016/v1` |
 | 모델명 (`model` 필드) | **`gemma-4-31B-it`** | `Qwen3.6-35B-A3B-FP8` |
 | API 키 | 불필요 | 불필요 |
 | 멀티모달 (이미지) | ✅ | ✅ |
@@ -57,12 +57,12 @@
 
 ## 2. 첫 호출
 
-> 호출 전 살아있는지 확인: `curl http://3.38.195.121:5015/health` → `200 OK`.
+> 호출 전 살아있는지 확인: `curl http://<VLLM_HOST>:5015/health` → `200 OK`.
 
 ### 2.1 curl
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -96,7 +96,7 @@ curl http://3.38.195.121:5015/v1/chat/completions \
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="http://3.38.195.121:5015/v1",
+    base_url="http://<VLLM_HOST>:5015/v1",
     api_key="not-needed",   # vLLM 기본 인증 없음. 빈 문자열은 SDK가 거부하므로 더미값.
 )
 
@@ -118,7 +118,7 @@ print(resp.choices[0].message.content)
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(
-    base_url="http://3.38.195.121:5015/v1",
+    base_url="http://<VLLM_HOST>:5015/v1",
     model="gemma-4-31B-it",
     api_key="not-needed",
     temperature=0.7,
@@ -134,7 +134,7 @@ print(llm.invoke("대한민국의 수도는?").content)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "http://3.38.195.121:5015/v1",
+  baseURL: "http://<VLLM_HOST>:5015/v1",
   apiKey: "not-needed",
 });
 
@@ -150,7 +150,7 @@ console.log(resp.choices[0].message.content);
 ### 2.5 모델 목록 확인
 
 ```bash
-curl http://3.38.195.121:5015/v1/models
+curl http://<VLLM_HOST>:5015/v1/models
 ```
 
 응답에 `served_model_name` (예: `gemma-4-31B-it`)과 `max_model_len`(현재 컨텍스트 한도)이 들어 있어, 클라이언트에서 모델명·컨텍스트 한도를 자동 감지하는 데 쓸 수 있습니다.
@@ -166,7 +166,7 @@ curl http://3.38.195.121:5015/v1/models
 **curl**:
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -232,7 +232,7 @@ for chunk in stream:
 **curl 예시**:
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -302,7 +302,7 @@ print(resp.choices[0].message.content)
 **curl — URL 입력**:
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -325,7 +325,7 @@ B64=$(base64 -w0 ./screenshot.png)
 # macOS (BSD base64 — `-w0` 미지원, 기본이 한 줄 출력)
 # B64=$(base64 -i ./screenshot.png | tr -d '\n')
 
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d "{
     \"model\": \"gemma-4-31B-it\",
@@ -346,7 +346,7 @@ curl http://3.38.195.121:5015/v1/chat/completions \
 import base64
 from openai import OpenAI
 
-client = OpenAI(base_url="http://3.38.195.121:5015/v1", api_key="not-needed")
+client = OpenAI(base_url="http://<VLLM_HOST>:5015/v1", api_key="not-needed")
 
 with open("./document.png", "rb") as f:
     b64 = base64.b64encode(f.read()).decode()
@@ -405,7 +405,7 @@ print("답변:", resp.choices[0].message.content)
 **1단계 — Tool 정의 + 사용자 질문**:
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -453,7 +453,7 @@ curl http://3.38.195.121:5015/v1/chat/completions \
 **2단계 — 함수 실행 결과를 다시 전달**:
 
 ```bash
-curl http://3.38.195.121:5015/v1/chat/completions \
+curl http://<VLLM_HOST>:5015/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gemma-4-31B-it",
@@ -504,7 +504,7 @@ def get_weather(city: str) -> str:
     return f"{city}: 22°C, 맑음"
 
 llm = ChatOpenAI(
-    base_url="http://3.38.195.121:5015/v1",
+    base_url="http://<VLLM_HOST>:5015/v1",
     model="gemma-4-31B-it",
     api_key="not-needed",
 )
@@ -644,8 +644,8 @@ LangChain `ChatOpenAI` 기반 chatbot-poc는 `.env`만 바꾸면 즉시 vLLM SLM
 
 ```env
 PROVIDER=huggingface
-HF_BASE_URL=http://3.38.195.121:5015/v1   # Gemma 게이트웨이
-# HF_BASE_URL=http://3.38.195.121:5016/v1 # Qwen 게이트웨이
+HF_BASE_URL=http://<VLLM_HOST>:5015/v1   # Gemma 게이트웨이
+# HF_BASE_URL=http://<VLLM_HOST>:5016/v1 # Qwen 게이트웨이
 CHAT_MODEL=gemma-4-31B-it             # 또는 Qwen3.6-35B-A3B-FP8
 RERANKER_MODEL=gemma-4-31B-it
 ```
