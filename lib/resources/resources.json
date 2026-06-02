@@ -1,0 +1,102 @@
+[
+  {
+    "id": "suicide_prevention_109",
+    "name": "자살예방상담전화",
+    "phone": "109",
+    "category": "emergency",
+    "description": "자살위기, 자해 위험, 극단적 선택 생각이 있을 때 연결",
+    "displayCondition": ["suicide_ideation", "self_harm", "extreme_crisis"],
+    "sourceUrl": "https://www.mohw.go.kr/board.es?act=view&bid=0027&cg_code=&list_no=1489119&mid=a10503010100&tag=",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "mental_health_crisis_1577_0199",
+    "name": "정신건강 위기상담전화",
+    "phone": "1577-0199",
+    "category": "mental_health",
+    "description": "자살위기 상담, 정신건강상담과 지지, 정신건강정보 제공, 정신의료기관 안내",
+    "displayCondition": ["mental_health_crisis", "panic", "severe_depression", "severe_anxiety"],
+    "sourceUrl": "https://www.mohw.go.kr/menu.es?mid=a10706040100",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "welfare_129",
+    "name": "보건복지상담센터",
+    "phone": "129",
+    "category": "mental_health",
+    "description": "보건복지 제도 및 상담기관 문의",
+    "displayCondition": ["welfare_info", "voucher_question", "mental_health_info"],
+    "sourceUrl": "https://www.mohw.go.kr/menu.es?mid=a10706040100",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "police_112",
+    "name": "경찰 긴급신고",
+    "phone": "112",
+    "category": "emergency",
+    "description": "범죄, 폭력, 신변 위협, 타해 위험 등 긴급 신고",
+    "displayCondition": ["violence_risk", "threat", "crime", "harm_to_others"],
+    "sourceUrl": "https://www.mois.go.kr/frt/sub/a06/b10/emergencycall/screen.do",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "fire_rescue_119",
+    "name": "소방/구급 긴급신고",
+    "phone": "119",
+    "category": "emergency",
+    "description": "구조, 구급, 재난, 신체 응급상황",
+    "displayCondition": ["medical_emergency", "self_harm_in_progress", "loss_of_consciousness", "rescue"],
+    "sourceUrl": "https://www.mois.go.kr/frt/sub/a06/b10/emergencycall/screen.do",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "mental_health_portal",
+    "name": "국가정신건강정보포털 기관 찾기",
+    "url": "https://www.mentalhealth.go.kr/portal/health/fac/PotalHealthFacListTab1.do",
+    "category": "mental_health",
+    "description": "정신건강복지센터, 자살예방센터, 중독관리통합지원센터, 정신의료기관 등 찾기",
+    "displayCondition": ["find_local_center", "need_local_help"],
+    "sourceUrl": "https://www.mentalhealth.go.kr/portal/health/fac/PotalHealthFacListTab1.do",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "psychological_counseling_voucher",
+    "name": "정신건강 심리상담 바우처사업",
+    "url": "https://www.mohw.go.kr/menu.es?mid=a10706040800",
+    "category": "voucher",
+    "description": "우울·불안 등 정서적 어려움이 있는 국민에게 전문 심리상담 서비스 총 8회 제공",
+    "displayCondition": ["ongoing_depression", "ongoing_anxiety", "want_professional_counseling"],
+    "sourceUrl": "https://www.mohw.go.kr/menu.es?mid=a10706040800",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "worker_health_center",
+    "name": "근로자건강센터",
+    "phone": "1577-6497",
+    "category": "worker_health",
+    "description": "근로자 직무스트레스 및 건강상담",
+    "displayCondition": ["work_stress", "customer_abuse", "occupational_health"],
+    "sourceUrl": "https://suwhc.or.kr/about/purpose/",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "occupational_trauma_center",
+    "name": "직업트라우마센터",
+    "phone": "1588-6497",
+    "category": "worker_health",
+    "description": "직업적 트라우마 상담, PTSD 예방, 일상복귀 지원",
+    "displayCondition": ["occupational_trauma", "harassment", "threat", "violence", "sexual_harassment"],
+    "sourceUrl": "https://dgwhc.or.kr/",
+    "lastVerifiedAt": "2026-06-02"
+  },
+  {
+    "id": "workdream_eap",
+    "name": "근로복지넷 EAP, 근로자지원프로그램",
+    "url": "https://welfare.comwel.or.kr",
+    "category": "eap",
+    "description": "300명 미만 중소기업 및 소속 근로자를 위한 무상 EAP 상담",
+    "displayCondition": ["sme_worker", "ga_agent", "partner_company", "needs_eap"],
+    "sourceUrl": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?ccfNo=5&cciNo=1&cnpClsNo=2&csmSeq=1407&popMenu=ov",
+    "lastVerifiedAt": "2026-06-02"
+  }
+]

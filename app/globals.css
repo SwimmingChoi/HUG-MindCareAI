@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-calm-50 text-calm-900 antialiased;
+}
+
+/* 안전 고지/위기 영역에서 사용하는 공통 포커스 스타일 */
+button:focus-visible,
+a:focus-visible {
+  @apply outline-none ring-2 ring-calm-400 ring-offset-2;
+}
