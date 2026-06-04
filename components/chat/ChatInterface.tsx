@@ -13,6 +13,7 @@ type AssistantMeta = {
   riskLevel: RiskLevel;
   module: CounselingModule;
   isCrisis: false;
+  isFormSubmission: boolean;
 };
 
 type CrisisMeta = {
@@ -38,6 +39,7 @@ const MODULE_INFO: Record<CounselingModule, { label: string; href?: string; cta?
   script:        { label: "대응 스크립트",   href: "/scripts",  cta: "스크립트 보기" },
   report:        { label: "보고 지원",       href: "/incident", cta: "사건 기록하기" },
   referral:      { label: "상담기관 안내",   href: "/resources",cta: "상담기관 찾기" },
+  counseling:    { label: "심리상담" },
   crisis:        { label: "위기 대응" },
 };
 
@@ -256,8 +258,8 @@ export default function ChatInterface() {
                   )}
                 </div>
 
-                {/* 모듈 이동 버튼 — 스트리밍 완료 후 표시 */}
-                {!a.streaming && info?.href && (
+                {/* 모듈 이동 버튼 — 폼 제출 결과면 같은 페이지로 돌려보내지 않음 */}
+                {!a.streaming && info?.href && !a.meta?.isFormSubmission && (
                   <Link
                     href={info.href}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-calm-300 bg-calm-50 px-3 py-1.5 text-xs font-semibold text-calm-700 transition hover:bg-calm-100"

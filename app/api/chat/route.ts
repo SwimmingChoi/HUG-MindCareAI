@@ -12,6 +12,7 @@
 import { classifyRisk } from "@/lib/ai/riskClassifier";
 import { selectModule } from "@/lib/ai/moduleRouter";
 import { buildCoachingMessages } from "@/lib/ai/prompts";
+import { buildCounselingMessages } from "@/lib/ai/counselingAgent";
 import { generateStream } from "@/lib/ai/generationClient";
 import {
   resolveCrisisScenario,
@@ -76,10 +77,10 @@ export async function POST(req: Request) {
         }
 
         // 2-B) L0~L2 — 모듈 선택 → 코칭 스트리밍
-        const { module } = selectModule(message, classification);
+        const { module, isFormSubmission } = selectModule(message, classification, history.length);
 
         // 메타 전송 (클라이언트가 모듈 UI를 즉시 세팅)
-        controller.enqueue(encode({ type: "meta", riskLevel, module, isCrisis: false }));
+        controller.enqueue(encode({ type: "meta", riskLevel, module, isCrisis: false, isFormSubmission }));
 
         // history를 ChatMessage[] 형태로 변환 (저장 전 redaction 적용)
         const safeHistory: ChatMessage[] = history.map((m) => ({
@@ -87,10 +88,18 @@ export async function POST(req: Request) {
           content: redact(m.content),
         }));
 
-        const coachingMessages = buildCoachingMessages(module, safeHistory, redact(message));
+        // 기록지 제출인 경우 AI가 내용을 분석하도록 힌트 메시지를 함께 전달
+        const userContent = isFormSubmission
+          ? `[사용자가 작성한 기록지 내용입니다. 아래 내용을 실제로 분석하고 구체적으로 언급하며 응답해 주세요]\n${redact(message)}`
+          : redact(message);
 
-        // 스트리밍 코칭 응답
-        for await (const delta of generateStream(coachingMessages, module)) {
+        // counseling → 전용 에이전트, 그 외 → 코칭 에이전트
+        const messages =
+          module === "counseling"
+            ? buildCounselingMessages(safeHistory, userContent)
+            : buildCoachingMessages(module, safeHistory, userContent);
+
+        for await (const delta of generateStream(messages, module)) {
           controller.enqueue(encode({ type: "delta", text: delta }));
         }
 
