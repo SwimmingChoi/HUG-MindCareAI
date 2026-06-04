@@ -16,13 +16,30 @@ export default function HomePage() {
       {/* 데스크탑은 2열 그리드, 모바일은 단일 컬럼 */}
       <div className="grid items-start gap-4 md:grid-cols-2">
         {/* 오늘 상태 체크인 카드 */}
+        {/* AI 코치 바로가기 */}
+        {/* Card 컴포넌트 bg-white가 override 안 되므로 직접 div 사용 */}
+        <Link href="/chat" className="block h-full md:col-span-2">
+          <div className="h-full rounded-2xl border border-calm-500 bg-calm-600 p-4 shadow-sm transition hover:bg-calm-700">
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">🤗</span>
+              <div>
+                <p className="font-semibold text-white">AI 회복 코치와 대화하기</p>
+                <p className="text-sm text-calm-200">
+                  상황을 이야기하면 디브리핑·CBT·스크립트 중 맞는 방법으로 안내해드려요.
+                </p>
+              </div>
+              <span className="ml-auto shrink-0 text-calm-200 group-hover:text-white">›</span>
+            </div>
+          </div>
+        </Link>
+
         <Card className="h-full">
           <SectionTitle>오늘 상태 체크인</SectionTitle>
           <p className="mb-3 text-sm text-calm-600">
             지금의 감정과 스트레스를 1분 안에 기록해 보세요.
           </p>
           <Link
-            href="/incident"
+            href="/chat"
             className="inline-block rounded-xl bg-calm-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-calm-700"
           >
             상태 기록하기

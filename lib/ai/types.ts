@@ -4,6 +4,8 @@
 import { z } from "zod";
 import type { RiskLevel } from "@/lib/safety/types";
 
+export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+
 export type LlmRiskAssessment = {
   riskLevel: RiskLevel;
   /** 모델이 든 근거 신호(카테고리 코드 권장) */

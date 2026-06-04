@@ -9,9 +9,9 @@ export type TabItem = {
 
 export const TABS: TabItem[] = [
   { href: "/", label: "홈", icon: "🏠" },
-  { href: "/incident", label: "사건 후 회복", icon: "🌿" },
-  { href: "/cbt", label: "CBT 기록", icon: "📝" },
-  { href: "/scripts", label: "스크립트", icon: "💬" },
+  { href: "/chat", label: "AI 코치", icon: "🤗" },
+  { href: "/incident", label: "사건 회복", icon: "🌿" },
+  { href: "/cbt", label: "CBT", icon: "📝" },
   { href: "/resources", label: "상담기관", icon: "🆘" },
   { href: "/records", label: "내 기록", icon: "📊" },
 ];

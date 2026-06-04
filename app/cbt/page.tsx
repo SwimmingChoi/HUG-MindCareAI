@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, PageHeader, SectionTitle } from "@/components/ui/Card";
 
 // CBT 사고기록지 화면 (PLAN §4-D, §7 CBT 기록 탭)
@@ -54,9 +55,17 @@ export default function CbtPage() {
         </div>
       </Card>
 
-      <p className="px-1 text-center text-xs text-calm-400">
-        AI 균형 잡힌 생각 제안과 기록 저장은 Phase 2~3에서 제공됩니다.
-      </p>
+      <div className="rounded-2xl border border-calm-200 bg-white p-4">
+        <p className="mb-3 text-sm text-calm-600">
+          작성한 내용을 AI 코치에게 보내면 균형 잡힌 생각을 함께 찾아드려요.
+        </p>
+        <Link
+          href="/chat?q=CBT%20사고기록지를%20작성했어요.%20균형%20잡힌%20생각을%20찾는%20걸%20도와주세요."
+          className="inline-block rounded-xl bg-calm-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-calm-700"
+        >
+          AI 코치에게 보내기 →
+        </Link>
+      </div>
     </div>
   );
 }

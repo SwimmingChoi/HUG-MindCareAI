@@ -36,14 +36,14 @@ export default function ResourceList({ resources }: { resources: ReferralResourc
 
   return (
     <div className="space-y-4">
-      {/* 모바일은 가로 스크롤, 데스크탑은 줄바꿈 */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+      {/* 모바일은 가로 스크롤, 데스크탑은 줄바꿈 — items-center로 높이 정렬 */}
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {FILTERS.map((f) => (
           <button
             key={f.key}
             type="button"
             onClick={() => setActive(f.key)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm transition ${
+            className={`h-8 shrink-0 rounded-full px-3 text-sm transition ${
               active === f.key
                 ? "bg-calm-600 font-semibold text-white"
                 : "border border-calm-200 bg-white text-calm-600 hover:bg-calm-50"

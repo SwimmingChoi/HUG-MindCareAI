@@ -5,11 +5,13 @@
 import type { LlmProvider } from "@/lib/ai/types";
 import { MockLlmProvider } from "@/lib/ai/mockProvider";
 import { OpenLlmProvider } from "@/lib/ai/openLlmProvider";
+import { OpenAiProvider } from "@/lib/ai/openaiProvider";
 import { loadLlmEnv } from "@/lib/ai/env";
 
 export type { LlmProvider, LlmRiskAssessment } from "@/lib/ai/types";
 export { MockLlmProvider } from "@/lib/ai/mockProvider";
 export { OpenLlmProvider } from "@/lib/ai/openLlmProvider";
+export { OpenAiProvider } from "@/lib/ai/openaiProvider";
 
 // provider는 앱 수명주기로 1회만 생성한다(OpenAI client 재생성 방지).
 let cached: LlmProvider | null = null;
@@ -25,7 +27,13 @@ export function getLlmProvider(): LlmProvider {
 
   try {
     const env = loadLlmEnv();
-    if (env.LLM_PROVIDER === "open") {
+    if (env.LLM_PROVIDER === "openai") {
+      cached = new OpenAiProvider({
+        apiKey: env.OPENAI_API_KEY!,
+        model: env.OPENAI_MODEL,
+        timeoutMs: env.OPENAI_TIMEOUT_MS,
+      });
+    } else if (env.LLM_PROVIDER === "open") {
       cached = new OpenLlmProvider({
         baseURL: env.OPEN_LLM_BASE_URL!,
         apiKey: env.OPEN_LLM_API_KEY,
