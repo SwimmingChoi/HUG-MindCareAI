@@ -1,7 +1,7 @@
 ---
 name: session
 description: 프로젝트 현재 상태. 세션 시작 시 현재 상태 파악용.
-last-updated: 2026-06-05 (4)
+last-updated: 2026-06-05 (5)
 ---
 
 # 세션 상태
@@ -50,6 +50,20 @@ last-updated: 2026-06-05 (4)
 ---
 
 ## 최근 세션
+
+### 2026-06-05 (5) — UI 개선: 상담기관 목록 정렬·정렬 + 채팅 배경색
+
+#### 변경 파일
+| 파일 | 변경 | 요약 |
+|------|------|------|
+| `components/resources/ResourceList.tsx` | 수정 | emergency 카테고리 우선 정렬, 카드 높이 통일, 버튼 색 통일 |
+| `components/chat/ChatInterface.tsx` | 수정 | 입력창 바깥 bg-white 제거 → 전체 bg-calm-50 배경 통일 |
+
+#### 상세
+- **ResourceList**: `items-start` 제거 → 같은 행 카드 높이 일치 / category 우선순위 정렬(emergency→mental_health→…)으로 빨간 카드 상단 집중 / URL 바로가기 버튼을 phone 버튼과 동일한 filled 스타일로 통일
+- **ChatInterface**: 입력 바 래퍼의 `bg-white` 제거(레이아웃 `bg-calm-50` 상속) / 입력창 자체는 `bg-white` 고정(포커스 무관)
+
+---
 
 ### 2026-06-05 (4) — vitest v4 업그레이드
 
