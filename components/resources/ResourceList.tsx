@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ReferralResource, ResourceFilter } from "@/lib/resources/types";
+import type { ReferralResource, ResourceCategory, ResourceFilter } from "@/lib/resources/types";
 
 type FilterOption = { key: ResourceFilter | "all"; label: string };
 
@@ -25,18 +25,32 @@ const FILTER_CATEGORIES: Record<ResourceFilter, ReferralResource["category"][]> 
   find_local: ["mental_health", "local"],
 };
 
+// 긴급도 우선순위 — emergency를 항상 앞에 표시
+const CATEGORY_ORDER: Record<ResourceCategory, number> = {
+  emergency: 0,
+  mental_health: 1,
+  worker_health: 2,
+  voucher: 3,
+  eap: 4,
+  local: 5,
+};
+
 export default function ResourceList({ resources }: { resources: ReferralResource[] }) {
   const [active, setActive] = useState<ResourceFilter | "all">("all");
 
   const filtered = useMemo(() => {
-    if (active === "all") return resources;
-    const cats = FILTER_CATEGORIES[active] ?? [];
-    return resources.filter((r) => cats.includes(r.category));
+    const base = active === "all"
+      ? resources
+      : resources.filter((r) => (FILTER_CATEGORIES[active] ?? []).includes(r.category));
+    // emergency 카테고리를 앞으로, 나머지는 원래 순서 유지
+    return [...base].sort(
+      (a, b) => (CATEGORY_ORDER[a.category] ?? 99) - (CATEGORY_ORDER[b.category] ?? 99),
+    );
   }, [active, resources]);
 
   return (
     <div className="space-y-4">
-      {/* 모바일은 가로 스크롤, 데스크탑은 줄바꿈 — items-center로 높이 정렬 */}
+      {/* 모바일은 가로 스크롤, 데스크탑은 줄바꿈 */}
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {FILTERS.map((f) => (
           <button
@@ -54,17 +68,18 @@ export default function ResourceList({ resources }: { resources: ReferralResourc
         ))}
       </div>
 
-      {/* 데스크탑은 2열 그리드 */}
-      <ul className="grid items-start gap-3 md:grid-cols-2">
+      {/* 데스크탑 2열 그리드 — stretch(기본)로 같은 행 카드 높이 통일 */}
+      <ul className="grid gap-3 md:grid-cols-2">
         {filtered.map((r) => {
           const isEmergency = r.category === "emergency";
+          const btnClass = isEmergency
+            ? "bg-crisis-600 hover:bg-crisis-700"
+            : "bg-calm-600 hover:bg-calm-700";
           return (
             <li
               key={r.id}
               className={`rounded-2xl border p-4 shadow-sm ${
-                isEmergency
-                  ? "border-crisis-100 bg-crisis-50"
-                  : "border-calm-200 bg-white"
+                isEmergency ? "border-crisis-100 bg-crisis-50" : "border-calm-200 bg-white"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -77,9 +92,7 @@ export default function ResourceList({ resources }: { resources: ReferralResourc
                 {r.phone ? (
                   <a
                     href={`tel:${r.phone}`}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold text-white ${
-                      isEmergency ? "bg-crisis-600 hover:bg-crisis-700" : "bg-calm-600 hover:bg-calm-700"
-                    }`}
+                    className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold text-white ${btnClass}`}
                   >
                     {r.phone}
                   </a>
@@ -89,7 +102,7 @@ export default function ResourceList({ resources }: { resources: ReferralResourc
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shrink-0 rounded-lg border border-calm-300 px-3 py-1.5 text-sm font-medium text-calm-700 hover:bg-calm-50"
+                      className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold text-white ${btnClass}`}
                     >
                       바로가기
                     </a>

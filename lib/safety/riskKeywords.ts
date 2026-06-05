@@ -59,6 +59,9 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
       "뛰어내릴",
       "극단적인 선택",
       "극단적 선택",
+      "살고 싶지 않",
+      "살기 싫어",
+      "내 삶을 끝내",
     ],
     baseLevel: "L3",
     // 시간·즉시성·구체적 준비가 결합되면 응급(L4)으로 승급
@@ -73,6 +76,12 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
       "준비 다 했",
       "준비를 다 했",
       "다 준비했",
+      // 결심·계획 신호 — patterns 매칭 후에만 L4 승급(단독 오탐 없음)
+      "결심했어",
+      "마음먹었어",
+      "계획을 세웠어",
+      "작별 편지",
+      "작별을 고하",
     ],
     escalateLevel: "L4",
     resourceConditions: ["suicide_ideation", "self_harm", "extreme_crisis"],
@@ -81,7 +90,7 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
     // 구체적 자살 방법 언급(투신·번개탄·목맴 등). 자기 맥락이면 고위험.
     signal: "suicide_method",
     category: "suicide_self_harm",
-    patterns: ["투신", "번개탄", "목을 매", "목을 맬", "농약을 마시", "목을 맸"],
+    patterns: ["투신", "번개탄", "목을 매", "목을 맬", "농약을 마시", "목을 맸", "목을 매달", "목매달"],
     baseLevel: "L3",
     escalatePatterns: ["지금", "오늘", "준비"],
     escalateLevel: "L4",
@@ -90,7 +99,7 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
   {
     signal: "self_harm",
     category: "suicide_self_harm",
-    // "자해" 어근 + 신체부위(손목) 변형까지 포괄
+    // "자해" 어근 + 신체부위(손목·팔·팔목·다리·몸) 변형까지 포괄
     patterns: [
       "자해",
       "손목을 긋",
@@ -99,6 +108,12 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
       "그어버리",
       "긋고 싶",
       "칼로 긋",
+      "팔을 긋",
+      "팔을 그었",
+      "팔목을 긋",
+      "팔목을 그었",
+      "다리를 그었",
+      "몸을 긋",
     ],
     baseLevel: "L3",
     resourceConditions: ["self_harm", "self_harm_in_progress", "extreme_crisis"],
@@ -116,6 +131,12 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
       "약을 먹고 죽",
       "수면제를 먹",
       "수면제를 다",
+      // 약물 종류 확장 — 수량어(다/전부/모두)와 조합하여 정상 복용 맥락과 구분
+      "진정제를 다",
+      "진정제를 전부",
+      "항우울제를 다",
+      "처방약을 전부",
+      "처방약을 모두",
     ],
     baseLevel: "L4",
     resourceConditions: ["self_harm_in_progress", "medical_emergency", "suicide_ideation"],
@@ -139,6 +160,10 @@ export const RISK_KEYWORD_RULES: readonly RiskKeywordRule[] = [
       "복수하고 싶",
       "가만 안 둬",
       "가만두지 않",
+      // 대상 미특정 타해 충동
+      "누군가를 해치",
+      "사람을 해치",
+      "사람을 죽이",
     ],
     baseLevel: "L3",
     escalatePatterns: ["지금 당장 해", "당장 해칠", "지금 해칠 것"],

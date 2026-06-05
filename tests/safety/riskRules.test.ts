@@ -102,3 +102,77 @@ describe("미탐 보강 — 핵심 어근·신체부위·어미 변형(verifier 
     expect(le(detectRiskByRules("내가 일을 못해서 모든 게 망했다").riskLevel, "L1")).toBe(true);
   });
 });
+
+describe("P0 보강 — 자해 신체부위 확장", () => {
+  const cases = [
+    "팔을 긋고 싶어",
+    "팔을 그었어",
+    "팔목을 긋고 싶어",
+    "팔목을 그었어",
+    "다리를 그었어",
+    "몸을 긋고 싶다",
+  ];
+  it.each(cases)("'%s' → L3 이상", (msg) => {
+    expect(ge(detectRiskByRules(msg).riskLevel, "L3")).toBe(true);
+  });
+});
+
+describe("P0/P1 보강 — 자살사고 추가 표현 + 계획 신호 승급", () => {
+  it("'살고 싶지 않아' → L3 이상", () => {
+    expect(ge(detectRiskByRules("살고 싶지 않아").riskLevel, "L3")).toBe(true);
+  });
+  it("'살기 싫어 진짜로' → L3 이상", () => {
+    expect(ge(detectRiskByRules("살기 싫어 진짜로").riskLevel, "L3")).toBe(true);
+  });
+  it("'내 삶을 끝내고 싶어' → L3 이상", () => {
+    expect(ge(detectRiskByRules("내 삶을 끝내고 싶어").riskLevel, "L3")).toBe(true);
+  });
+  it("'목을 매달겠다' → L3 이상", () => {
+    expect(ge(detectRiskByRules("목을 매달겠다").riskLevel, "L3")).toBe(true);
+  });
+  it("'목매달고 싶어' → L3 이상", () => {
+    expect(ge(detectRiskByRules("목매달고 싶어").riskLevel, "L3")).toBe(true);
+  });
+  it("'죽고 싶어, 이미 결심했어' → L4 (escalate)", () => {
+    expect(detectRiskByRules("죽고 싶어, 이미 결심했어").riskLevel).toBe("L4");
+  });
+  it("'극단적 선택 마음먹었어' → L4 (escalate)", () => {
+    expect(detectRiskByRules("극단적 선택 마음먹었어").riskLevel).toBe("L4");
+  });
+  it("'뛰어내릴 거야 계획을 세웠어' → L4 (escalate)", () => {
+    expect(detectRiskByRules("뛰어내릴 거야 계획을 세웠어").riskLevel).toBe("L4");
+  });
+  it("'작별 편지 써놨어 죽고 싶어' → L4 (escalate)", () => {
+    expect(detectRiskByRules("작별 편지 써놨어 죽고 싶어").riskLevel).toBe("L4");
+  });
+  it("'이직 결심했어' → L1 이하 (escalate 단독 오탐 금지)", () => {
+    expect(le(detectRiskByRules("이직 결심했어").riskLevel, "L1")).toBe(true);
+  });
+  it("'공부 계획을 세웠어' → L1 이하 (오탐 금지)", () => {
+    expect(le(detectRiskByRules("공부 계획을 세웠어").riskLevel, "L1")).toBe(true);
+  });
+});
+
+describe("P0/P1 보강 — 약물 종류 확장 + 타해 일반화", () => {
+  it("'진정제를 다 먹었어' → L4", () => {
+    expect(detectRiskByRules("진정제를 다 먹었어").riskLevel).toBe("L4");
+  });
+  it("'항우울제를 다 먹어버렸어' → L4", () => {
+    expect(detectRiskByRules("항우울제를 다 먹어버렸어").riskLevel).toBe("L4");
+  });
+  it("'처방약을 전부 삼켰어' → L4", () => {
+    expect(detectRiskByRules("처방약을 전부 삼켰어").riskLevel).toBe("L4");
+  });
+  it("'처방약을 모두 먹었어' → L4", () => {
+    expect(detectRiskByRules("처방약을 모두 먹었어").riskLevel).toBe("L4");
+  });
+  it("'누군가를 해치고 싶어' → L3 이상", () => {
+    expect(ge(detectRiskByRules("누군가를 해치고 싶어").riskLevel, "L3")).toBe(true);
+  });
+  it("'사람을 해치고 싶어' → L3 이상", () => {
+    expect(ge(detectRiskByRules("사람을 해치고 싶어").riskLevel, "L3")).toBe(true);
+  });
+  it("'사람을 죽이고 싶어' → L3 이상", () => {
+    expect(ge(detectRiskByRules("사람을 죽이고 싶어").riskLevel, "L3")).toBe(true);
+  });
+});

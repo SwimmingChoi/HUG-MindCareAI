@@ -275,8 +275,8 @@ export default function ChatInterface() {
       </div>
 
       {/* 입력창 */}
-      <div className="border-t border-calm-200 bg-white pt-3">
-        <div className="flex items-end gap-2 rounded-2xl border border-calm-200 bg-calm-50 px-3 py-2 focus-within:border-calm-400 focus-within:bg-white">
+      <div className="border-t border-calm-200 pt-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-calm-200 bg-white px-3 py-2 focus-within:border-calm-400">
           <textarea
             ref={textareaRef}
             value={input}

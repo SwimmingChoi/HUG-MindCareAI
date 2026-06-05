@@ -1,7 +1,7 @@
 ---
 name: session
 description: 프로젝트 현재 상태. 세션 시작 시 현재 상태 파악용.
-last-updated: 2026-06-02 (5)
+last-updated: 2026-06-05 (4)
 ---
 
 # 세션 상태
@@ -30,9 +30,9 @@ last-updated: 2026-06-02 (5)
 | P1 | ~~위기 안내 버튼/모달(정적)~~ | ✅ Done |
 | P1 | ~~Phase 2 안전 분류 코어(규칙기반+LLM 스텁): riskRules·riskClassifier·crisisResponses·redaction~~ | ✅ Done |
 | P1 | ~~데스크탑 반응형 UI(SideNav)~~ | ✅ Done |
-| P0 | **출시 전 규칙 사전 보강**: riskKeywords 추가 변형/은어 검토(verifier P1 일부 대응, 상담심리 전문가 리뷰 필요) | Todo |
+| P0 | ~~출시 전 규칙 사전 보강: riskKeywords 추가 변형/은어 검토~~ (자해 부위·약물 종류·결심신호·타해 일반화 보강 완료, 88 테스트 통과. **상담심리 전문가 리뷰는 별도 진행 필요**) | ✅ Done |
 | P1 | ~~Phase 2: 오픈 LLM provider(OpenAI-호환·자체호스팅) + prompts.ts + 안전 평가~~ | ✅ Done |
-| P0 | **출시 전: Next.js 의존성 취약점(SSRF GHSA-c4j6-fc7j-m34r 등) 영향도 평가 후 업그레이드** | Todo |
+| P0 | ~~Next.js 의존성 취약점 평가 및 업그레이드~~ (14.2.30→14.2.35로 HIGH DoS 2개 포함 5개 수정. v15 필요 취약점 14개는 별도 마이그레이션 과제로 추적) | ✅ Done |
 | P2 | Phase 2: LLM signals→resourceConditions 매핑(실 LLM 연동 후) | Todo |
 | P1 | ~~모듈 라우터(moduleRouter) + 코칭 프롬프트 + 채팅 API + 채팅 UI~~ | ✅ Done |
 | P2 | RiskEvent 비식별 영속화(Supabase 연결) | Todo |
@@ -50,6 +50,107 @@ last-updated: 2026-06-02 (5)
 ---
 
 ## 최근 세션
+
+### 2026-06-05 (4) — vitest v4 업그레이드
+
+#### 조치 내용
+- `vitest` ^2.1.9 → **4.1.8**
+- `vite-tsconfig-paths` ^5.1.4 → 제거 (vite v6 네이티브 `resolve.tsconfigPaths: true`로 대체)
+- `vitest.config.mts`: 플러그인 방식 → `resolve.tsconfigPaths: true`
+
+#### 취약점 해소 결과
+- CRITICAL 1개 (GHSA-5xrq-8626-4rwp, vitest UI 임의 파일 실행) → **해소**
+- moderate 5개 (vite/esbuild 체인) → **해소**
+- **남은 취약점**: moderate 2개 → **Next.js 내부 번들 postcss 8.4.31** (GHSA-qx2v-qp2m-jg93)
+  - `node_modules/next/node_modules/postcss` — Next.js 업스트림 관리 영역
+  - `npm audit fix --force` 시 Next.js 9.3.3 다운그레이드 → 적용 불가
+  - **실질적 공격 경로 없음**: PostCSS가 빌드 타임 Tailwind 처리에만 사용, 사용자 입력 미통과
+  - **수정 시점**: Next.js가 내부 postcss 번들 업그레이드 시 자동 해소 예정
+
+#### 최종 취약점 현황 (의존성 업그레이드 3회 합산)
+
+| 구분 | 이전 (14.2.30) | 현재 (15.5.19 + vitest 4.1.8) |
+|------|---------------|-------------------------------|
+| critical | 1 (vitest UI) | **0** |
+| high | 1 (Next.js DoS) | **0** |
+| moderate | 5 | **2** (next 내부 postcss, 빌드타임 전용) |
+
+---
+
+### 2026-06-05 (3) — Next.js v15 마이그레이션
+
+#### 조치 내용
+- `next` 14.2.35 → **15.5.19** 업그레이드 (`npm install next@15.5.19`)
+- React 18 유지 (v15가 `^18.2.0 || ^19.0.0` 모두 지원)
+- 빌드 통과 / 88 테스트 통과 확인
+
+#### Next.js 취약점 해소 결과
+- **Next.js 관련 취약점 전부 해소** (이전 14개 → 0개)
+- 잔존 취약점: vitest 체인 7개 (moderate 6 + critical 1) — dev 전용, CI `vitest run` 사용 시 미노출
+
+#### 코드 변경 없음
+- HUG가 이미 App Router 기반으로 v15 호환 구조
+  - `params`/`searchParams`/`cookies()`/`headers()` 서버 props 미사용
+  - `fetch()` 캐싱 변경 영향 없음 (Client Component fetch만 사용)
+  - `next.config.mjs` deprecated 옵션 없음
+
+---
+
+### 2026-06-05 (2) — Next.js 의존성 취약점 평가 및 업그레이드
+
+#### 조치 내용
+- `next` 14.2.30 → **14.2.35** 업그레이드 (`npm install next@14.2.35`)
+- 빌드 통과 / 88 테스트 통과 확인
+
+#### 수정된 취약점 (5개)
+| ID | 심각도 | 내용 |
+|----|--------|------|
+| GHSA-mwv6-3258-q52c | HIGH 7.5 | Server Components DoS |
+| GHSA-5j59-xgg2-r9c4 | HIGH 7.5 | Server Components DoS (재수정) |
+| GHSA-4342-x723-ch2f | moderate 6.5 | Middleware SSRF |
+| GHSA-g5qg-72qw-gw5v | moderate 6.2 | Image Optimization 캐시 혼동 |
+| GHSA-xv57-4mr9-wg8v | moderate 4.3 | Image Optimization 콘텐츠 삽입 |
+
+#### 잔존 취약점 (v15 마이그레이션 필요, 14개)
+- **GHSA-c4j6-fc7j-m34r** HIGH 8.6 — WebSocket SSRF (`<15.5.16`). HUG는 WebSocket 미사용 → 현재 직접 영향 없음
+- **GHSA-h25m-26qc-wcjf / GHSA-q4gf-8mx6-v5v3 / GHSA-8h8q-6873-q5fj** HIGH 7.5 — Server Components DoS 후속 패치 (`<15.x`). App Router 사용으로 잠재 영향 있음
+- 나머지는 이미지·캐시·CSP moderate/low — HUG 기능 범위에서 직접 영향 낮음
+- **결론**: v15 마이그레이션은 별도 계획 필요 (Pages Router→App Router 이미 완료됐으므로 이전 자체는 단순하나 API 변경 검토 필요)
+
+#### vitest CRITICAL (GHSA-5xrq-8626-4rwp)
+- 현재 v2.1.9, 수정은 v4.1.8+ (메이저 업그레이드)
+- `--ui` 플래그 사용 시만 취약 → HUG는 `vitest run`만 사용, **현재 직접 노출 없음**
+- 추후 vitest v4 업그레이드 시 호환성 확인 필요
+
+---
+
+### 2026-06-05 (1) — 규칙 키워드 보강 (P0)
+
+#### 세션 목표
+- `riskKeywords.ts` 미탐(False Negative) 보강: 자해 신체부위·약물 종류·결심 신호·타해 일반화
+
+#### 변경 파일
+| 파일 | 변경 | 요약 |
+|------|------|------|
+| `lib/safety/riskKeywords.ts` | 수정 | patterns 14개, escalatePatterns 5개 추가 |
+| `tests/safety/riskRules.test.ts` | 수정 | 3 describe 블록, 24개 케이스 추가 |
+
+#### 추가 내용
+- `self_harm.patterns`: "팔을 긋", "팔을 그었", "팔목을 긋", "팔목을 그었", "다리를 그었", "몸을 긋"
+- `suicide_method.patterns`: "목을 매달", "목매달"
+- `suicide_method_overdose.patterns`: "진정제를 다/전부", "항우울제를 다", "처방약을 전부/모두"
+- `suicide_ideation.patterns`: "살고 싶지 않", "살기 싫어", "내 삶을 끝내"
+- `suicide_ideation.escalatePatterns`: "결심했어", "마음먹었어", "계획을 세웠어", "작별 편지", "작별을 고하"
+- `harm_to_others.patterns`: "누군가를 해치", "사람을 해치", "사람을 죽이"
+
+#### 검증
+- `npx vitest run`: **88 passed**, 10 skipped (통합 테스트 — 실 LLM 없을 때 정상 스킵)
+- 오탐 방지 테스트("이직 결심했어", "공부 계획을 세웠어" → L1 이하) 모두 통과
+
+#### 현재 상태
+- **P0 규칙 보강 완료.** 다음: Next.js 의존성 취약점 평가(P0) 또는 Supabase 인증(P2)
+
+---
 
 ### 2026-06-02 (5) — 모듈 라우터 + 채팅 UI + 버그 수정
 
